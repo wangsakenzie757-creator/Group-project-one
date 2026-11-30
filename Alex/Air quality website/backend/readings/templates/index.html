@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OASIS</title>
+  {% load static %}
+  <link rel="icon" href="{% static 'browser_logo_transparent.png' %}" type="image/png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  
+  <img class="logo" src="{% static 'Oasis logo.png' %}" alt="OASIS logo">
+  
+
+  <main class="grid">
+
+    <section class="card map-card">
+      <div class="map-wrap">
+        <input class="map-search" type="text" placeholder="Location filter">
+        <div id="map"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Current measurements</h2>
+      <p class="sub">OASIS sensor · Updated <span id="updated">--</span></p>
+
+      <div id="aqi-badge" class="badge" data-level="nodata">
+        <span id="aqi-label">No data</span>
+        <span>AQI <span id="aqi-value">--</span></span>
+      </div>
+
+      <div class="row">
+   <span class="name">PM1</span>
+  <div class="bar"><div id="pm1-bar" class="fill" data-level="nodata"></div></div>
+  <span id="pm1-text" class="val">--</span>
+      </div>
+
+      <div class="row">
+        <span class="name">PM2.5</span>
+        <div class="bar"><div id="pm25-bar" class="fill" data-level="nodata"></div></div>
+        <span id="pm25-text" class="val">--</span>
+      </div> 
+
+      <div class="row">
+        <span class="name">PM10</span>
+        <div class="bar"><div id="pm10-bar" class="fill" data-level="nodata"></div></div>
+        <span id="pm10-text" class="val">--</span>
+      </div>
+
+      <hr>
+      <div class="line"><span>Temperature</span><b id="temperature">--</b></div>
+      <div class="line"><span>Humidity</span><b id="humidity">--</b></div>
+      <div class="line"><span>Air pressure</span><b id="pressure">--</b></div>
+
+      <p id="health-tip" class="tip">--</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>History</h2>
+          <p class="sub">Overall air quality index · OASIS sensor</p>
+        </div>
+        <div class="toggle">
+          <button id="range-24h" class="active">24 hours</button>
+          <button id="range-7d">7 days</button>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="myChart"></canvas></div>
+    </section>
+
+    <section class="card info">
+      <h2>Information corner</h2>
+
+      <details open>
+        <summary>What are PM2.5, PM10 and PM1?</summary>
+        <p>PM stands for particulate matter — a mix of tiny solid particles and liquid droplets floating in the air. The numbers (PM10, PM2.5, and PM1) represent maximum particle diameters in micrometers (µm).</p>
+      </details>
+
+      <details open>
+        <summary>What do temperature, humidity and pressure tell us?</summary>
+        <p>They describe the weather around the sensor. Humidity and air pressure also influence how particles behave and how long they stay in the air, so they help to interpret the particle levels.  Moisture binds to particles and gases. It can swell aerosols (reducing visibility and making optical air sensors read higher). High pressure often brings calm winds, clear skies, and sinking air. Stagnant air lets traffic, heating, and industrial emissions build up instead of blowing away.</p>
+      </details>
+
+      <details open>
+        <summary>What do the levels mean?</summary>
+        <p>The air quality index runs from 0 to 500. The higher the number, the more polluted the air, from Good (0-50) up to Hazardous (301-500). The colors on the map and in the charts show the level.</p>
+      </details>
+    
+
+      <details open>
+        <summary>How can people mitigate the levels of PM2.5, PM10 and PM1?</summary>
+        <p>People can mitigate PM10, PM2.5, and PM1 levels and exposure by combining source control, high-efficiency filtration, smart ventilation, and personal protection.<br>
+          - Control cooking emissions by using outdoor-vented range hoods fans when frying, grilling.<br>
+          - Stop indoor burning<br>
+          - Use enclosed equipment or containment during dusty tasks<br>
+          - Use HEPA air purifiers<br>
+          - Lower emissions in daily travel by choosing walking, cycling, public transit, or low-emitting vehicles.
+        </p>
+      </details>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <h2>Forecast</h2>
+        <p class="sub">Overall air quality index · next 6 hours · AI estimate, not a measurement</p>
+      </div>
+      <div class="chart-wrap"><canvas id="forecastChart"></canvas></div>
+      <p class="note"><b>Dashed line:</b> forecast, an estimate by an AI model</p>
+    </section>
+
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{% static 'js/chart.js' %}"></script>
+  <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
