@@ -1,19 +1,7 @@
--- Project OASIS: put the historical RIVM + KNMI data into the Reading table (ERD structure)
--- Run in MySQL Workbench AFTER import_history.py (needs the raw_ tables).
--- Safe to run again: it deletes and re-inserts only the RIVM station readings.
---
--- How it fits the ERD:
---   * Each official Luchtmeetnet station in Eindhoven becomes a Device
---     (NL10236 = Genovevalaan, NL10237 = Noordbrabantlaan), in its own Area in Eindhoven.
---   * One Reading per station per hour: PM10 + PM2.5 from RIVM, temperature/humidity/pressure from KNMI.
---   * pm_1 stays empty: RIVM does not publish PM1.
---   * measured_at = END of the measured hour in UTC (RIVM times are UTC+01:00, so minus 1 hour).
---     KNMI timestamps also mark the end of the hour, so both line up.
---   * Values are rounded to whole numbers because the ERD uses INT for all measurements.
 
 USE oasis;
 
--- 1. Make sure the parent rows exist (Role -> User, City -> Area -> Device)
+
 INSERT INTO `Role` (`name`)
 SELECT 'admin' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `Role` WHERE `name` = 'admin');
 SET @role_id = (SELECT `role_id` FROM `Role` WHERE `name` = 'admin' LIMIT 1);
@@ -43,12 +31,12 @@ INSERT INTO `Device` (`area_id`, `user_id`, `hardware`, `installed_at`)
 SELECT @area_nbl, @user_id, 'RIVM station NL10237', '2023-01-01 00:00:00' FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `Device` WHERE `hardware` = 'RIVM station NL10237');
 
--- 2. Remove earlier imported station readings, so running this again gives no duplicates
+
 DELETE r FROM `Reading` r
 JOIN `Device` d ON d.`device_id` = r.`device_id`
 WHERE d.`hardware` LIKE 'RIVM station %';
 
--- 3. Insert one row per station per hour: PM10 + PM2.5 side by side, plus KNMI weather
+
 INSERT INTO `Reading`
   (`device_id`, `pm_1`, `pm_2_5`, `pm_10`, `temperature`, `humidity`, `pressure`, `measured_at`)
 SELECT
@@ -88,7 +76,7 @@ JOIN `Device` d
 LEFT JOIN raw_knmi_eindhoven_hourly_2016_2026 w
   ON w.timestamp_utc = pm.hour_end_utc;
 
--- 4. Check the result
+
 SELECT d.`hardware`, a.`name` AS area, COUNT(*) AS readings,
        MIN(r.`measured_at`) AS first_hour, MAX(r.`measured_at`) AS last_hour,
        SUM(r.`pm_2_5` IS NOT NULL) AS with_pm_2_5,

@@ -1,14 +1,4 @@
-"""Import all historical Excel files (RIVM PM10/PM2.5 + KNMI weather) into the oasis database.
 
-* All RIVM PM files (any year) go into ONE table: raw_pm_hourly
-  (only RIVM stations, codes starting with NL10, to keep it small and fast).
-  Duplicate files or overlapping rows are skipped automatically.
-* The KNMI file goes into raw_knmi_eindhoven_hourly_2016_2026 (as before).
-
-Setup (once):   pip install pandas openpyxl pymysql
-Run:            put this file in the same folder as the .xlsx files, then: python import_history.py
-Reading big Excel files is slow: expect about 1-2 minutes per file.
-"""
 from pathlib import Path
 import getpass
 import re
@@ -23,7 +13,7 @@ DB_NAME = "oasis"
 BATCH = 1000
 
 PM_TABLE = "raw_pm_hourly"
-STATION_PREFIX = "NL10"   # RIVM stations only. Use "" to keep every station in the Netherlands.
+STATION_PREFIX = "NL10"   
 PM_COLUMNS = [
     "measurement_location_id", "component", "measurement_duration",
     "start_date_time_utc_01_00", "end_date_time_utc_01_00", "value",
