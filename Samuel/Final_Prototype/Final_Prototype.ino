@@ -27,11 +27,7 @@
 NetworkUDP udp;
 
 //-----------------------CONNECTION IDS---------------------------
-const char* WIFI_SSID   = "......";  //wifi name
-const char* WIFI_PASS   = ".....";  //wifi password 
-const char* MQTT_SERVER = "q6800e68.ala.eu-central-1.emqxsl.com"; //mqtt broker adress
-const char* MQTT_USER   = "SamDodo";   //mqtt username
-const char* MQTT_PASS   = "Samdodo1.";  //mqtt password 
+#include "secrets.h"
 
 
 //----------------------SECURED CONNECTION------------------------
@@ -276,6 +272,10 @@ void setup() {
   
   innerPayload["timestamp"] = (unsigned long) ((rough_time + (micros() - rough_time_our)) / 1000000); // roughtime
 
+  if (rough_time == 0) {
+    innerPayload["timestamp"] = 0;
+  }
+
   if (senValid) {
     innerPayload["pm1"] = pm1;
     innerPayload["pm25"] = pm25;
@@ -299,14 +299,10 @@ void setup() {
 
   String innerPayloadString = JSON.stringify(innerPayload);
 
-  unsigned char k[32] = {
-    0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
-    0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff
-  };
   unsigned char a[32];
   if (mbedtls_md_hmac(
     mbedtls_md_info_from_type(MBEDTLS_MD_SHA256),
-    k, 32,
+    HMAC_KEY, 32,
     (const unsigned char*) innerPayloadString.c_str(), innerPayloadString.length(),
     a
   )) fail("Failed to authenticate message");
