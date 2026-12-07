@@ -95,7 +95,7 @@ void goToSleep(bool fastRetry) {
 void setup() {
   woken = micros();
   Serial.begin(115200);
-  Wire.begin(21, 22);
+  Wire.begin(26, 27);
   delay(500);
 
 
@@ -321,7 +321,7 @@ void setup() {
   Serial.println(outerPayloadString);
 
   //checks if the data were send
-  if (!client.publish("esp32/authenticated_data", outerPayloadString.c_str())) fail("Publish failed");
+  if (!client.publish("sensor/sensor0/authenticated_data", outerPayloadString.c_str())) fail("Publish failed");
 
   client.loop();                         // let the messages upload
   delay(500);
