@@ -36,6 +36,9 @@ class Command(BaseCommand):
             print("Connected:", reason_code)
             client.subscribe(settings.MQTT_TOPIC)
 
+        def on_disconnect(client, userdata, flags, reason_code, properties):
+            print("Disconnected:", reason_code)
+        
         def on_message(client, userdata, msg):
             print(msg.topic, msg.payload)
             try:
@@ -70,6 +73,7 @@ class Command(BaseCommand):
         client.enable_logger()
         client.username_pw_set(settings.MQTT_USER, settings.MQTT_PASSWORD)
         client.on_connect = on_connect
+        client.on_disconnect = on_disconnect
         client.on_message = on_message
         print("Connecting to", settings.MQTT_HOST, settings.MQTT_PORT)
         
