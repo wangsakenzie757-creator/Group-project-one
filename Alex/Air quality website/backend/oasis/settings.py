@@ -15,6 +15,8 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 
+is_prod = "OASIS_PRODUCTION" in os.environ
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -23,12 +25,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-199@!lvz^wdu3os+6n9x!z^xrgaeqrh2o0y5m%!f%=pg5dws=a'
+SECRET_KEY = os.environ["SECRET_KEY"] if is_prod else 'django-insecure-199@!lvz^wdu3os+6n9x!z^xrgaeqrh2o0y5m%!f%=pg5dws=a'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = not is_prod
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ["ALLOWED_HOSTS"].split(";") if is_prod else []
 
 
 # Application definition
@@ -79,6 +81,14 @@ WSGI_APPLICATION = 'oasis.wsgi.application'
 
 DATABASES = {
     'default': {
+        "ENGINE": "django.db.backends.mysql",
+        "NAME": os.environ["DB_NAME"],
+        "USER": os.environ["DB_USER"],
+        "PASSWORD": os.environ["DB_PASS"],
+        "HOST": os.environ["DB_HOST"],
+        "PORT": os.environ["DB_PORT"],
+        "OPTIONS": {"charset": "utf8mb4"},
+    } if is_prod else {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
     }
@@ -120,16 +130,12 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
-
+STATIC_ROOT = os.environ["STATIC_ROOT"] if is_prod else None
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+MAILERS = {}
 
 
 
@@ -140,3 +146,4 @@ MQTT_PASSWORD = os.environ['MQTT_PASSWORD']
 MQTT_TOPIC = os.environ['MQTT_TOPIC']
 
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+SENSOR_DEVICE_ID = int(os.environ['SENSOR_DEVICE_ID'])

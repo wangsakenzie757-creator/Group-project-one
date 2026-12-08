@@ -4,4 +4,4 @@ from .models import Reading
 class ReadingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Reading
-        fields = ['id', 'topic', 'value', 'created_at']
+        fields = '__all__'

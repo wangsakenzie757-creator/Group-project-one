@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from readings.views import readings, latest, dashboard, history
+from readings.views import readings, latest, dashboard, history, forecast
 
 urlpatterns = [
     path('', dashboard),
@@ -24,4 +24,5 @@ urlpatterns = [
     path('api/readings/', readings),
     path('api/readings/latest/', latest),
     path('api/history/', history),
+    path('api/forecast/', forecast),
 ]

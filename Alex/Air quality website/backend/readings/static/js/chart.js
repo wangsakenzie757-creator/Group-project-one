@@ -113,3 +113,86 @@ document.getElementById('range-7d').addEventListener('click', () => setRange('7d
 
 loadHistory();
 setInterval(loadHistory, 5 * 60 * 1000);   // refresh every 5 minutes
+
+// ---------- Forecast chart ----------
+const forecastCtx = document.getElementById('forecastChart');
+let forecastHistoryLength = 0;
+let forecastPm25 = [];
+
+const forecastChart = new Chart(forecastCtx, {
+  type: 'line',
+  data: {
+    labels: [],
+    datasets: [
+      { label: 'Measured', data: [], borderColor: 'white', borderWidth: 2,
+        tension: 0.3, pointRadius: 0 },
+      { label: 'Forecast', data: [], borderColor: 'white', borderWidth: 2,
+        borderDash: [6, 4], tension: 0.3,
+        pointRadius: c => (c.dataIndex >= forecastHistoryLength ? 3 : 0),
+        pointBackgroundColor: 'white' }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: item => {
+            const pm = forecastPm25[item.dataIndex];
+            const kind = item.datasetIndex === 0 ? 'Measured' : 'Forecast';
+            return kind + ': AQI ' + Math.round(item.parsed.y) +
+                   (pm != null ? ' (PM2.5 ' + Number(pm).toFixed(1) + ' µg/m³)' : '');
+          }
+        }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, border: { color: 'white' },
+           ticks: { color: 'white', maxRotation: 0 } },
+      y: { min: 0, max: 500, grid: { display: false },
+           border: { color: 'white' }, ticks: { color: 'white' },
+           afterBuildTicks: scale => {
+             scale.ticks = [0, 50, 100, 150, 200, 300, 500].map(v => ({ value: v }));
+           } }
+    }
+  },
+  plugins: [aqiBands]
+});
+
+async function loadForecast() {
+  const status = document.getElementById('forecast-status');
+  try {
+    const res = await fetch('/api/forecast/');
+    if (res.status === 404) {
+      status.textContent = 'No forecast available yet.';
+      forecastChart.data.labels = [];
+      forecastChart.data.datasets.forEach(d => d.data = []);
+      forecastChart.update();
+      return;
+    }
+    if (!res.ok) throw new Error('forecast request failed');
+    const { history, forecast } = await res.json();
+    status.textContent = '';
+
+    const all = [...history, ...forecast];
+    forecastHistoryLength = history.length;
+    forecastPm25 = all.map(p => p.pm25);
+    const lastMeasured = history.length ? history[history.length - 1].aqi : null;
+
+    forecastChart.data.labels = all.map(p =>
+      new Date(p.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    // measured line: only the first part; forecast line starts at the last measured point
+    forecastChart.data.datasets[0].data = all.map((p, i) => i < history.length ? p.aqi : null);
+    forecastChart.data.datasets[1].data = all.map((p, i) =>
+      i === history.length - 1 ? lastMeasured : (i >= history.length ? p.aqi : null));
+    forecastChart.update();
+  } catch (e) {
+    console.warn('Could not load forecast:', e);
+    status.textContent = 'The forecast could not be loaded.';
+  }
+}
+
+loadForecast();
+setInterval(loadForecast, 10 * 60 * 1000);   // refresh every 10 minutes

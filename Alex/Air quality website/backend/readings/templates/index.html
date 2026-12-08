@@ -11,7 +11,7 @@
 </head>
 <body>
   
-  <img class="logo" src="{% static 'Oasis logo.png' %}" alt="OASIS logo">
+  <img class="logo" src="{% static 'Oasis logo.svg' %}" alt="OASIS logo">
   
 
   <main class="grid">
@@ -102,13 +102,14 @@
         </p>
       </details>
     </section>
-    <section class="card">
+        <section class="card">
       <div class="card-head">
         <h2>Forecast</h2>
-        <p class="sub">Overall air quality index · next 6 hours · AI estimate, not a measurement</p>
+        <p class="sub">Air quality index based on PM2.5 · next 6 hours · AI estimate, not a measurement</p>
       </div>
       <div class="chart-wrap"><canvas id="forecastChart"></canvas></div>
-      <p class="note"><b>Dashed line:</b> forecast, an estimate by an AI model</p>
+      <p id="forecast-status" class="note"></p>
+      <p class="note"><b>Solid line:</b> measured · <b>Dashed line:</b> forecast, an estimate by an AI model</p>
     </section>
 
   </main>

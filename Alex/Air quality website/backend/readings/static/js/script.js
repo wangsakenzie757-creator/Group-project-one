@@ -125,3 +125,14 @@ async function loadCurrent() {
 
 loadCurrent();
 setInterval(loadCurrent, 60000);   
+
+async function loadForecast() {
+  const res = await fetch('/api/forecast/');
+  const d = await res.json();
+  if (!d.points) { /* show "Not enough data yet" in the card */ return; }
+  forecastChart.data.labels = d.points.map(p => new Date(p.time).getHours() + ':00');
+  forecastChart.data.datasets[0].data = d.points.map(p => p.aqi);
+  forecastChart.update();
+}
+loadForecast();
+setInterval(loadForecast, 300000);

@@ -8,8 +8,8 @@ body {
 
 
 .logo { 
-    height:80px; 
-    width:110px; 
+    height: 90px;
+    width: auto; 
 }
 
 h1 { 

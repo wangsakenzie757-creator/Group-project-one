@@ -4,6 +4,7 @@ PM10 = [(0, 54, 0, 50), (55, 154, 51, 100), (155, 254, 101, 150),
         (255, 354, 151, 200), (355, 424, 201, 300), (425, 604, 301, 500)]
 
 def sub_index(conc, table):
+    conc = float(conc)
     for c_lo, c_hi, i_lo, i_hi in table:
         if c_lo <= conc <= c_hi:
             return round((i_hi - i_lo) / (c_hi - c_lo) * (conc - c_lo) + i_lo)
