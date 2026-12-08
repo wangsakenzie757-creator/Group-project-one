@@ -147,3 +147,4 @@ MQTT_TOPIC = os.environ['MQTT_TOPIC']
 
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 SENSOR_DEVICE_ID = int(os.environ['SENSOR_DEVICE_ID'])
+SENSOR_HMAC_KEY = base64.b64decode(os.environ['SENSOR_HMAC_KEY'])
