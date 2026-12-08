@@ -15,6 +15,8 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 
+import base64
+
 is_prod = "OASIS_PRODUCTION" in os.environ
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
