@@ -72,15 +72,15 @@ def history(request):
 @api_view(['GET'])
 def forecast(request):
     device = settings.SENSOR_DEVICE_ID
-    newest = Prediction.objects.filter(device_id=device).order_by('-made_at').first()
+    newest = Prediction.objects.filter(device_id=device).order_by('-created_at').first()
     # no forecast, or one older than 3 hours: don't show outdated numbers
-    if not newest or timezone.now() - newest.made_at > timedelta(hours=3):
+    if not newest or timezone.now() - newest.created_at > timedelta(hours=3):
         return Response({'detail': 'no forecast'}, status=404)
 
     rows = (Prediction.objects
-            .filter(device_id=device, made_at__gte=newest.made_at - timedelta(minutes=5))
-            .order_by('target_time', 'made_at'))
-    by_time = {r.target_time: r for r in rows}      # if a run was done twice, the newest wins
+            .filter(device_id=device, created_at__gte=newest.created_at - timedelta(minutes=5))
+            .order_by('predicted_for', 'created_at'))
+    by_time = {r.predicted_for: r for r in rows}      # if a run was done twice, the newest wins
     forecast_points = [
         {'time': t.isoformat(), 'pm25': r.pm_2_5, 'aqi': sub_index(r.pm_2_5, PM25)}
         for t, r in sorted(by_time.items())

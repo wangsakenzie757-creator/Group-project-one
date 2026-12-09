@@ -9,7 +9,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 
-const marker = L.circleMarker([51.4416, 5.4697], {
+const marker = L.circleMarker([51.4516, 5.4790], {
     radius: 10, color: '#ffffff', weight: 2, fillColor: '#4b5563', fillOpacity: 1
 }).addTo(map);
 

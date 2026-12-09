@@ -19,10 +19,11 @@ class Reading(models.Model):
 class Prediction(models.Model):
     prediction_id = models.AutoField(primary_key=True)
     device_id = models.IntegerField()
-    made_at = models.DateTimeField(auto_now_add=True)
-    target_time = models.DateTimeField()
-    hours_ahead = models.PositiveSmallIntegerField()
+    predicted_for = models.DateTimeField()
     pm_2_5 = models.FloatField()
+    pm_10 = models.FloatField()
+    model_version = models.CharField(max_length=50)
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         db_table = 'prediction'
